@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Bridge · 任务记录</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#15283d;font:15px/1.65 "Microsoft YaHei",sans-serif}
+header{background:#102b36;color:white;padding:22px 6%;display:flex;align-items:center;justify-content:space-between}b{font-size:21px}small{color:#58e2bd}main{width:88%;max-width:1300px;margin:32px auto}section{display:grid;grid-template-columns:minmax(230px,32%) 1fr;gap:22px}button,article{font:inherit;color:inherit;text-align:left;border:1px solid #dde4ea;background:white;border-radius:12px;padding:18px;min-width:0}button{display:block;width:100%;cursor:pointer;margin-bottom:10px}button.active{border-color:#078477;background:#ecfbf7}span{font-size:13px;color:#007163}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;border-left:3px solid #49baa7;padding-left:15px}h2{margin:0 0 10px}p{color:#53677c} @media(max-width:700px){section{display:block}nav{max-height:270px;overflow:auto}}
+</style>
+<header><b>Agent Bridge</b><small id="health">正在连接</small></header>
+<main><h2>协作记录</h2><p>最近 50 个任务 · 在 ChatGPT 中使用任务 ID 查询或停止任务</p>
+<section><nav id="list"></nav><article id="detail">等待任务</article></section></main>
+<script>
+let selected=''
+const labels={draft:'草稿',running:'执行中',queued:'排队中',paused:'需处理',failed:'失败',completed:'已完成',cancelled:'已取消',stopping:'停止中',interrupted:'已中断'}
+function add(parent,tag,value){const el=document.createElement(tag);el.textContent=value;parent.append(el);return el}
+async function refresh(){
+try{
+const rows=await (await fetch('/tasks',{cache:'no-store'})).json()
+health.textContent='● 本机在线'
+list.replaceChildren()
+if(!rows.length)return
+const task=rows.find(x=>x.id===selected)||rows[0]
+selected=task.id
+for(const row of rows){
+const btn=add(list,'button',row.project+' · '+labels[row.status])
+add(btn,'div',row.goal.slice(0,43))
+add(btn,'span',row.created+' UTC')
+if(row.id===selected)btn.className='active'
+btn.onclick=()=>{selected=row.id;refresh()}
+}
+const msgs=await (await fetch('/messages/'+task.id)).json()
+if(selected!==task.id)return
+detail.replaceChildren()
+add(detail,'h2',task.project+' / '+labels[task.status])
+add(detail,'span',task.id+' · 修复 '+task.step+' / 3')
+if(task.result)add(detail,'pre',task.result)
+for(const m of msgs){add(detail,'strong',m.agent+'  ·  '+m.created+' UTC');add(detail,'pre',m.body)}
+}catch{health.textContent='连接中断'}
+}
+refresh();setInterval(refresh,4000)
+</script></html>
