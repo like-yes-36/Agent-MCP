@@ -36,6 +36,22 @@ uv pip install -r requirements.txt
 
 启动任务时自动拉起调度器。也可以双击 [start.cmd](start.cmd)，然后访问 [本机控制台](http://127.0.0.1:18743/)。长任务建议先独立运行启动脚本，避免桌面应用关闭时系统一并终止子进程。网页只读，每 4 秒刷新，显示最近 50 项。聊天不会自动收到推送。
 
+## 作为 ChatGPT 桌面插件使用
+
+在当前仓库根目录执行 `python build_plugin.py` 可生成 `dist/agent-bridge-1.0.0.zip` 和本地插件市场 `dist`。ZIP 包含插件清单、技能、图标和服务器源码，不含虚拟环境、登录信息或任务记录。
+
+已按上方步骤配置本地服务后，运行 `.\install-plugin.ps1` 可备份当前配置，通过 Codex CLI 注册本地市场并安装插件。保留 dist 和原项目目录。重开本地对话，选择 Agent Bridge，先查询可用 Agent。该操作不会上传到插件目录或云端。已有直连配置时同名 MCP 可能由直连配置提供，避免重复派单。
+
+隔离测试可在单独的 PowerShell 窗口执行下列命令，关闭窗口后临时环境变量失效。
+
+```powershell
+$env:CODEX_HOME = Join-Path $PWD 'state\plugin-check'
+.\install-plugin.ps1
+.\.venv\Scripts\python.exe check_plugin.py
+```
+
+详见[桌面插件说明](plugins/agent-bridge/README.md)。
+
 ## 新项目
 
 1. 在 PowerShell 中明确授权一个独立、可信、无凭据的源代码目录。不要授权用户主目录、整个盘或含生产数据的目录。

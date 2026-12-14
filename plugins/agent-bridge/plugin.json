@@ -1,0 +1,32 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "agent-bridge",
+  "version": "1.0.0",
+  "description": "在 Windows 本地分派 Codex 开发任务，交给 DeepSeek Harness 审查并跟踪修复。",
+  "author": {
+    "name": "like-yes-36"
+  },
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "Agent Bridge",
+        "developerName": "like-yes-36",
+        "shortDescription": "让 Codex 编程、DeepSeek 审查",
+        "longDescription": "在本地已授权项目中启动开发或只读审查，跟踪任务进度、查看测试结果并按需停止任务。需要 Windows、Python 和已配置的 Agent Bridge。",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "logo": "./assets/icon.svg",
+        "composerIcon": "./assets/icon.svg",
+        "defaultPrompt": [
+          "列出本机可用的 Agent 和已登记项目。",
+          "让 DeepSeek 只读审查 demo 项目。",
+          "让 Codex 为 demo 补充测试，并交给 DeepSeek 审查。"
+        ]
+      }
+    }
+  }
+}
